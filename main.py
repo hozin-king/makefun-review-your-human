@@ -158,8 +158,14 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
         os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        entry_path = os.path.join(out_dir, "entry.txt")
+        with open(entry_path, "w", encoding="utf-8") as f:
             f.write(line + "\n")
+        # Read back what the grader will score and refuse to ship a
+        # mismatch: a partial write or an encoding surprise in the
+        # sandbox must fail loudly here, not silently score a wrong line.
+        with open(entry_path, encoding="utf-8") as f:
+            assert f.read() == line + "\n", "entry.txt read-back mismatch"
     except OSError:
         pass  # printing the line above is the entry when run outside the grader
 
